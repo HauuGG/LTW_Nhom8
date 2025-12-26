@@ -1,0 +1,66 @@
+﻿@model LTW_NHOM8.Models.User
+@{
+    ViewBag.Title = "Thông tin cá nhân";
+}
+
+<div class="container-fluid">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <h5 class="section-title position-relative text-uppercase mb-3">
+                <span class="bg-secondary pr-3">Thông tin cá nhân</span>
+            </h5>
+        </div>
+
+        <div class="col-lg-8">
+            @if (TempData["OK"] != null)
+            {
+                <div class="alert alert-success">@TempData["OK"]</div>
+            }
+
+            @using (Html.BeginForm("UserProfile", "User", FormMethod.Post, new { @class = "bg-light p-4 mb-30" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.UserId)
+
+                <div class="form-group">
+                    <label>Email</label>
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Họ tên</label>
+                    @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Họ tên" })
+                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label>Số điện thoại</label>
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "Số điện thoại" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="form-group">
+                    <label>Mật khẩu mới</label>
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Nhập mật khẩu mới (bỏ trống nếu không đổi)" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                    <small class="text-muted">Nếu bạn không muốn đổi mật khẩu, hãy để trống ô này.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fa fa-save mr-2"></i>Lưu thay đổi
+                </button>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="bg-light p-4 mb-30">
+                <h6 class="text-uppercase mb-3">Tài khoản</h6>
+                <p class="mb-1"><b>Role:</b> @Model.Role</p>
+                <p class="mb-0"><b>Trạng thái:</b> @(Model.IsActive == true ? "Hoạt động" : "Bị khóa")</p>
+            </div>
+        </div>
+    </div>
+</div>

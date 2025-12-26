@@ -1,0 +1,150 @@
+﻿@model LTW_NHOM8.Models.Category
+
+@{
+    ViewBag.Title = "Thêm danh mục mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-4">
+                <span class="bg-secondary pr-3">Thêm danh mục mới</span>
+            </h2>
+
+            <div class="card">
+                <div class="card-body">
+
+                    @using (Html.BeginForm("Create", "AdminCategories", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @* Hiển thị lỗi validate *@
+                        <!--@Html.ValidationSummary(false, "Vui lòng kiểm tra lại các thông tin sau:", new { @class = "alert alert-danger" })-->
+
+                        <div class="row">
+
+                            <!-- CỘT TRÁI -->
+                            <div class="col-lg-8">
+
+                                <!-- Nhóm danh mục -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Nhóm danh mục <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.DropDownList(
+                                        "GroupId",
+                                        null,
+                                        "-- Chọn nhóm danh mục --",
+                                        new { @class = "form-control", required = "required" }
+                                    )
+                                    @Html.ValidationMessageFor(m => m.GroupId, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Slug -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Slug <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.TextBoxFor(m => m.CatSlug, new
+                                    {
+                                        @class = "form-control",
+                                        placeholder = "vd: laptop-van-phong",
+                                        required = "required"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.CatSlug, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Tên danh mục -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Tên danh mục <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.TextBoxFor(m => m.CategoryName, new
+                                    {
+                                        @class = "form-control",
+                                        placeholder = "Tên danh mục",
+                                        required = "required"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.CategoryName, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Mô tả -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Mô tả</label>
+                                    @Html.TextAreaFor(m => m.Description, new
+                                    {
+                                        @class = "form-control",
+                                        rows = 4,
+                                        placeholder = "Mô tả danh mục",
+                                        style = "resize:none;"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Thứ tự -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Thứ tự hiển thị</label>
+                                    @Html.TextBoxFor(m => m.SortOrder, new
+                                    {
+                                        @class = "form-control",
+                                        type = "number",
+                                        placeholder = "0"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.SortOrder, "", new { @class = "text-danger small" })
+                                </div>
+
+                            </div>
+
+                            <!-- CỘT PHẢI -->
+                            <div class="col-lg-4">
+
+                                <!-- Trạng thái -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Cài đặt</label>
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox"
+                                               class="custom-control-input"
+                                               id="IsActive"
+                                               name="IsActive"
+                                               value="true"
+                                               checked />
+                                        <label class="custom-control-label" for="IsActive">
+                                            Cho phép hiển thị (Active)
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Ghi chú -->
+                                <div class="alert alert-secondary small">
+                                    <i class="fa fa-info-circle mr-1"></i>
+                                    <strong>Lưu ý:</strong>
+                                    <ul class="pl-3 mb-0">
+                                        <li>Danh mục phải thuộc một nhóm.</li>
+                                        <li>Slug dùng cho URL thân thiện.</li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- NÚT HÀNH ĐỘNG -->
+                        <div class="form-group border-top pt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fa fa-save mr-2"></i>Lưu danh mục
+                            </button>
+
+                            <a href="@Url.Action("Index", "AdminCategories")"
+                               class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fa fa-times mr-2"></i>Hủy bỏ
+                            </a>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+﻿@model LTW_NHOM8.Models.Product
+
+@{
+    ViewBag.Title = "Thêm sản phẩm mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-4">
+                <span class="bg-secondary pr-3">Thêm sản phẩm mới</span>
+            </h2>
+
+            <div class="card">
+                <div class="card-body">
+                    @* enctype="multipart/form-data" là bắt buộc để gửi file lên server *@
+                    @using (Html.BeginForm("Create", "AdminProduct", FormMethod.Post, new { @class = "form", enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @* Hiển thị danh sách lỗi nếu ModelState không hợp lệ *@
+                        @Html.ValidationSummary(false, "Vui lòng kiểm tra lại các thông tin sau:", new { @class = "alert alert-danger" })
+
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="form-group mb-3">
+                                    <label for="SKU" class="form-label">SKU <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.SKU, new { @class = "form-control", @placeholder = "Mã SKU duy nhất", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.SKU, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="ProductName" class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.ProductName, new { @class = "form-control", @placeholder = "Nhập tên sản phẩm", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.ProductName, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="Slug" class="form-label">Slug (URL-friendly) <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.Slug, new { @class = "form-control", @placeholder = "vd: macbook-air-m3", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.Slug, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="Price" class="form-label">Giá (VNĐ) <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.Price, new { @class = "form-control", @placeholder = "0", @type = "number", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.Price, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="Stock" class="form-label">Tồn kho</label>
+                                    @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", @placeholder = "999", @type = "number" })
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label for="Summary" class="form-label">Mô tả ngắn</label>
+                                    @Html.TextAreaFor(m => m.Summary, new { @class = "form-control", @rows = "4", @placeholder = "Nhập mô tả sản phẩm...", style = "resize: none;" })
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <div class="form-group mb-3">
+                                    <label class="form-label font-weight-bold">Hình ảnh chính</label>
+                                    @* Input file để chọn ảnh từ máy tính *@
+                                    <input type="file" name="ImageUpload" id="mainImageInput" class="form-control" accept="image/*" />
+
+                                    <div class="card mt-2">
+                                        <div class="card-header small py-1">Xem trước ảnh</div>
+                                        <div class="card-body text-center p-2" id="imagePreview">
+                                            <img src="@Url.Content("~/Content/img/no-image.png")" alt="Preview" class="img-thumbnail" style="max-height: 250px; width: auto;" />
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Lưu ý: Chỉ chấp nhận định dạng .jpg, .png, .webp</small>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Cài đặt</label>
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="IsActive" name="IsActive" value="true" checked />
+                                        <label class="custom-control-label" for="IsActive">Cho phép hiển thị (Active)</label>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-secondary small">
+                                    <i class="fa fa-info-circle mr-1"></i> <strong>Lưu ý:</strong>
+                                    <ul class="pl-3 mb-0">
+                                        <li>SKU là mã định danh không được trùng.</li>
+                                        <li>Slug tự động tạo URL thân thiện.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group border-top pt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fa fa-save mr-2"></i>Lưu sản phẩm
+                            </button>
+                            <a href="@Url.Action("Index", "AdminProduct")" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fa fa-times mr-2"></i>Hủy bỏ
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Script xử lý hiển thị ảnh tức thời khi người dùng chọn file *@
+<script>
+    document.getElementById('mainImageInput').addEventListener('change', function (e) {
+        var previewDiv = document.getElementById('imagePreview');
+        var file = e.target.files[0];
+
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function (event) {
+                previewDiv.innerHTML = '<img src="' + event.target.result + '" alt="Preview" class="img-thumbnail" style="max-height: 250px; width: auto;" />';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            previewDiv.innerHTML = '<img src="@Url.Content("~/Content/img/no-image.png")" alt="No image" class="img-thumbnail" style="max-height: 250px; width: auto;" />';
+        }
+    });
+</script>

@@ -1,0 +1,55 @@
+﻿@model LTW_NHOM8.Models.Order
+@{
+    Layout = null;
+}
+
+<link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    @@media print {
+        .no-print {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+        }
+    }
+</style>
+
+<h2>HÓA ĐƠN #@Model.OrderId</h2>
+
+<p><b>Khách hàng:</b> @Model.CustomerName</p>
+<p><b>Điện thoại:</b> @Model.Phone</p>
+<p><b>Địa chỉ:</b> @Model.Address</p>
+<p><b>Ngày:</b> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+<table class="table">
+    <tr>
+        <th>Sản phẩm</th>
+        <th>SL</th>
+        <th>Đơn giá</th>
+        <th>Thành tiền</th>
+    </tr>
+    @foreach (var item in (Model.OrderItems ?? new List<LTW_NHOM8.Models.OrderItem>()))
+    {
+        <tr>
+            <td>@item.ProductName</td>
+            <td>@item.Quantity</td>
+            <td>@String.Format("{0:N0}đ", item.UnitPrice)</td>
+            <td>@String.Format("{0:N0}đ", item.Quantity * item.UnitPrice)</td>
+        </tr>
+    }
+</table>
+
+<h3 class="text-danger">Tổng tiền: @String.Format("{0:N0}đ", Model.TotalAmount ?? 0)</h3>
+
+<div class="mt-3 no-print">
+    <button onclick="window.print()" class="btn btn-primary mr-2">
+        In hóa đơn
+    </button>
+
+    <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">
+        Quay về trang chủ
+    </a>
+</div>

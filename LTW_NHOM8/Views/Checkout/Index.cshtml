@@ -1,0 +1,196 @@
+﻿@model LTW_NHOM8.Models.CheckoutViewModel
+
+@{
+    ViewBag.Title = "Thanh toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-5">
+                <span class="bg-secondary pr-3">Thanh toán đơn hàng</span>
+            </h2>
+        </div>
+
+        <!-- Kiểm tra đăng nhập -->
+        @if (!Model.IsLoggedIn)
+        {
+            <div class="col-12">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-circle mr-2"></i>
+                    <strong>Bạn cần đăng nhập!</strong>
+                    @Html.ActionLink("Đăng nhập ngay", "Login", "User", new { }, new { @class = "btn btn-sm btn-danger ml-2" })
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <!-- Cột trái: Form thông tin giao hàng -->
+            <div class="col-lg-7">
+                <div class="mb-4">
+                    <h5 class="font-weight-semi-bold mb-4">
+                        <i class="fa fa-truck text-primary mr-2"></i>Thông tin giao hàng
+                    </h5>
+
+                    @using (Html.BeginForm("Confirm", "Checkout", FormMethod.Post, new { @class = "form-checkout" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <!-- Họ tên -->
+                        <div class="form-group mb-3">
+                            <label for="CustomerName" class="form-label">Họ tên <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", @placeholder = "Nhập họ tên", required = "required" })
+                            @Html.ValidationMessageFor(m => m.CustomerName, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <!-- Điện thoại -->
+                        <div class="form-group mb-3">
+                            <label for="Phone" class="form-label">Điện thoại <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @placeholder = "Ví dụ: 0900 xxx xxx", required = "required", @type = "tel" })
+                            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="form-group mb-3">
+                            <label for="Address" class="form-label">Địa chỉ <span class="text-danger">*</span></label>
+                            <div class="form-row mb-2">
+                                @Html.TextBoxFor(m => m.Address, new { @class = "form-control", @placeholder = "Số nhà, đường, quận/huyện, tỉnh/thành phố", required = "required" })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <!-- Lời chúc / Ghi chú -->
+                        <div class="form-group mb-3">
+                            <label for="Note" class="form-label">Lời chúc (không bắt buộc)</label>
+                            @Html.TextAreaFor(m => m.Note, new { @class = "form-control", @rows = "4", @placeholder = "Chúc mừng sinh nhật!...", style = "resize: none;" })
+                        </div>
+
+                        <!-- Thông báo -->
+                        <div class="alert alert-light border border-warning rounded">
+                            <small class="text-muted">
+                                <i class="fa fa-info-circle mr-2 text-warning"></i>
+                                Khi làm bài kiểm tra đăng nhập, tạo đơn hàng (EF)
+                            </small>
+                        </div>
+
+                        <!-- Hidden button (sẽ click từ cột phải) -->
+                        <button type="submit" class="btn btn-primary d-none" id="submitBtn">
+                            Xác nhận đơn hàng
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Cột phải: Đơn tạm (Tóm tắt đơn hàng) -->
+            <div class="col-lg-5">
+                <div class="mb-4">
+                    <h5 class="font-weight-semi-bold mb-4">
+                        <i class="fa fa-shopping-cart text-primary mr-2"></i>Đơn tạm
+                    </h5>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <!-- Danh sách sản phẩm -->
+                            @foreach (var item in Model.CartItems)
+                            {
+                                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">@item.ProductName</h6>
+                                        <small class="text-muted">
+                                            SL: <strong>@item.Quantity</strong>
+                                        </small>
+                                    </div>
+                                    <div class="text-right">
+                                        <h6 class="text-primary font-weight-bold">
+                                            @string.Format("{0:N0}k", item.Total / 1000)
+                                        </h6>
+                                        <small class="text-muted">
+                                            @string.Format("{0:N0}đ", item.Price)
+                                        </small>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Tổng giá -->
+                            <div class="d-flex justify-content-between align-items-center mb-3 pt-3 border-top font-weight-bold">
+                                <span>TỔNG CỘNG:</span>
+                                <span class="text-danger h5 mb-0">
+                                    @string.Format("{0:N0}đ", Model.CartItems.Sum(x => x.Total))
+                                </span>
+                            </div>
+
+                            <!-- Button xác nhận -->
+                            <button type="button" class="btn btn-checkout btn-block btn-lg font-weight-bold" onclick="document.getElementById('submitBtn').click();">
+                                <i class="fa fa-check mr-2"></i>Xác nhận
+                            </button>
+
+                            <!-- Thông báo -->
+                            @if (!Model.IsLoggedIn)
+                            {
+                                <div class="alert alert-warning alert-sm mt-3 mb-0 text-center">
+                                    <small>
+                                        <i class="fa fa-lock mr-1"></i>
+                                        Yêu cầu đăng nhập trước khi hoàn tất
+                                    </small>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-success alert-sm mt-3 mb-0 text-center">
+                                    <small>
+                                        <i class="fa fa-check-circle mr-1"></i>
+                                        Bạn đã đăng nhập. Nhấn xác nhận để hoàn tất
+                                    </small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-checkout {
+        background: linear-gradient(135deg, #ec407a 0%, #e91e63 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 50px !important;
+        padding: 12px 24px !important;
+        transition: all 0.3s ease;
+    }
+
+        .btn-checkout:hover {
+            background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%) !important;
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.4) !important;
+            transform: translateY(-2px);
+        }
+
+    .form-checkout .form-control:focus {
+        border-color: #ec407a;
+        box-shadow: 0 0 0 0.2rem rgba(236, 64, 122, 0.25);
+    }
+
+    .alert-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        margin-bottom: 0 !important;
+    }
+
+    .card {
+        border-radius: 10px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+    }
+</style>

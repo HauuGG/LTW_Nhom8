@@ -1,0 +1,210 @@
+﻿@model IEnumerable<LTW_NHOM8.Models.Order>
+
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle mr-2"></i>
+                    <strong>Thành công!</strong> @TempData["Success"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-circle mr-2"></i>
+                    <strong>Lỗi!</strong> @TempData["Error"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-5">
+                <span class="bg-secondary pr-3">Đơn hàng của tôi</span>
+            </h2>
+
+            <div class="card">
+                <div class="card-body">
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fa fa-inbox" style="font-size: 48px; color: #ccc;"></i>
+                            <p class="text-muted mt-3">Bạn chưa có đơn hàng nào</p>
+                            @Html.ActionLink("Tiếp tục mua sắm", "Index", "Shop", new { }, new { @class = "btn btn-primary mt-3" })
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th style="width: 10%;">Mã đơn</th>
+                                        <th style="width: 20%;">Ngày đặt</th>
+                                        <th style="width: 15%;">Tổng tiền</th>
+                                        <th style="width: 15%;">Trạng thái</th>
+                                        <th style="width: 20%;">Khách hàng</th>
+                                        <th style="width: 20%;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        string badgeClass = "badge-warning";
+                                        string statusText = "Chờ xác nhận";
+
+                                        if (item.Status == "PAID")
+                                        {
+                                            badgeClass = "badge-success";
+                                            statusText = "Đã thanh toán";
+                                        }
+                                        else if (item.Status == "SHIPPED")
+                                        {
+                                            badgeClass = "badge-info";
+                                            statusText = "Đang giao";
+                                        }
+                                        else if (item.Status == "DELIVERED")
+                                        {
+                                            badgeClass = "badge-success";
+                                            statusText = "Đã giao";
+                                        }
+                                        else if (item.Status == "CANCELLED")
+                                        {
+                                            badgeClass = "badge-danger";
+                                            statusText = "Đã hủy";
+                                        }
+
+                                        <tr>
+                                            <td>
+                                                <strong>#@item.OrderId</strong>
+                                            </td>
+                                            <td>
+                                                @item.OrderId (sẽ có ngày)
+                                            </td>
+                                            <td>
+                                                <strong class="text-primary">
+                                                    @string.Format("{0:N0}đ", item.TotalAmount)
+                                                </strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge @badgeClass">@statusText</span>
+                                            </td>
+                                            <td>
+                                                <small>@item.CustomerName</small><br />
+                                                <small class="text-muted">@item.Phone</small>
+                                            </td>
+                                            <td>
+                                                @Html.ActionLink("Xem chi tiết", "Detail", "Order", new { id = item.OrderId }, new { @class = "btn btn-sm btn-info mr-1" })
+
+                                                @if (item.Status == "PENDING")
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-danger"
+                                                            data-toggle="modal" data-target="#cancelModal"
+                                                            onclick="setCancelOrderId(@item.OrderId)">
+                                                        Hủy đơn
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <nav class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                @{
+                                    int page = (int)(ViewBag.Page ?? 1);
+                                    int totalPages = (int)(ViewBag.TotalPages ?? 1);
+                                }
+
+                                @if (page > 1)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="@Url.Action("Index", "Order", new { page = page - 1 })">
+                                            Trước
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Trước</span>
+                                    </li>
+                                }
+
+                                @{
+                                    for (int i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+                                    {
+                                        string active = (i == page) ? "active" : "";
+                                    }
+                                }
+
+                                @if (page < totalPages)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="@Url.Action("Index", "Order", new { page = page + 1 })">
+                                            Sau
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Sau</span>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal hủy đơn hàng -->
+<div class="modal fade" id="cancelModal" tabindex="-1" role="dialog" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="cancelModalLabel">
+                    <i class="fa fa-exclamation-triangle mr-2"></i>Hủy đơn hàng
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn hủy đơn hàng này?</p>
+                <small class="text-muted">Lưu ý: Hủy đơn hàng sẽ hoàn lại số lượng sản phẩm vào kho</small>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Không</button>
+                @using (Html.BeginForm("Cancel", "Order", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="cancelOrderId" name="id" />
+                    <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
+                }
+            </div>
+        </div>y
+    </div>
+</div>
+
+<script>
+    function setCancelOrderId(orderId) {
+        document.getElementById('cancelOrderId').value = orderId;
+    }
+</script>

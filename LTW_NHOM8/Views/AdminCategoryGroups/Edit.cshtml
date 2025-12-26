@@ -1,0 +1,126 @@
+﻿@model LTW_NHOM8.Models.CategoryGroup
+
+@{
+    ViewBag.Title = "Chỉnh sửa nhóm danh mục";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-4">
+                <span class="bg-secondary pr-3">
+                    Chỉnh sửa nhóm danh mục #@Model.GroupId
+                </span>
+            </h2>
+
+            <div class="card">
+                <div class="card-body">
+
+                    @using (Html.BeginForm("Edit", "AdminCategoryGroups", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.GroupId)
+
+                        <div class="row">
+
+                            <!-- CỘT TRÁI -->
+                            <div class="col-lg-8">
+
+                                <!-- GroupCode -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Mã nhóm <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.TextBoxFor(m => m.GroupCode, new
+                                    {
+                                        @class = "form-control",
+                                        placeholder = "VD: LAPTOP",
+                                        required = "required"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.GroupCode, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- GroupName -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Tên nhóm danh mục <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.TextBoxFor(m => m.GroupName, new
+                                    {
+                                        @class = "form-control",
+                                        placeholder = "VD: Laptop",
+                                        required = "required"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.GroupName, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- SortOrder -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Thứ tự hiển thị</label>
+                                    @Html.TextBoxFor(m => m.SortOrder, new
+                                    {
+                                        @class = "form-control",
+                                        type = "number",
+                                        placeholder = "0"
+                                    })
+                                </div>
+
+                            </div>
+
+                            <!-- CỘT PHẢI -->
+                            <div class="col-lg-4">
+
+                                <!-- Trạng thái -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Trạng thái</label>
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox"
+                                               class="custom-control-input"
+                                               id="IsActive"
+                                               name="IsActive"
+                                               value="true"
+                                               @(Model.IsActive == true ? "checked" : "") />
+                                        <label class="custom-control-label" for="IsActive">Hoạt động</label>
+                                    </div>
+                                </div>
+
+                                <!-- Thông tin -->
+                                <div class="alert alert-secondary">
+                                    <h6>Thông tin:</h6>
+                                    <ul class="mb-0 small">
+                                        <li><strong>ID:</strong> @Model.GroupId</li>
+                                        <li><strong>Thứ tự:</strong> @Model.SortOrder</li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- NÚT HÀNH ĐỘNG -->
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fa fa-save mr-2"></i>Lưu thay đổi
+                            </button>
+
+                            <a href="@Url.Action("Index", "AdminCategoryGroups")"
+                               class="btn btn-secondary btn-lg">
+                                <i class="fa fa-times mr-2"></i>Hủy
+                            </a>
+
+                            <a href="@Url.Action("Delete", "AdminCategoryGroups",
+                                new { id = Model.GroupId })"
+                               class="btn btn-danger btn-lg float-right"
+                               onclick="return confirm('Bạn có chắc muốn xóa nhóm danh mục này?')">
+                                <i class="fa fa-trash mr-2"></i>Xóa nhóm
+                            </a>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

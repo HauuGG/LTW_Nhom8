@@ -1,0 +1,154 @@
+﻿@model LTW_NHOM8.Models.Product
+
+@{
+    ViewBag.Title = "Chỉnh sửa sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-4">
+                <span class="bg-secondary pr-3">Chỉnh sửa sản phẩm #@Model.ProductId</span>
+            </h2>
+
+            <div class="card">
+                <div class="card-body">
+                    @using (Html.BeginForm("Edit", "AdminProduct", FormMethod.Post, new { @class = "form", enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.ProductId)
+                        <div class="row">
+                            <!-- Cột trái -->
+                            <div class="col-lg-8">
+
+                                <!-- SKU -->
+                                <div class="form-group mb-3">
+                                    <label for="SKU" class="form-label">SKU <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.SKU, new { @class = "form-control", @placeholder = "Mã SKU duy nhất", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.SKU, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Tên sản phẩm -->
+                                <div class="form-group mb-3">
+                                    <label for="ProductName" class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.ProductName, new { @class = "form-control", @placeholder = "Nhập tên sản phẩm", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.ProductName, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Slug -->
+                                <div class="form-group mb-3">
+                                    <label for="Slug" class="form-label">Slug (URL-friendly) <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.Slug, new { @class = "form-control", @placeholder = "vd: macbook-air-m3", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.Slug, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Giá -->
+                                <div class="form-group mb-3">
+                                    <label for="Price" class="form-label">Giá (VNĐ) <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.Price, new { @class = "form-control", @placeholder = "0", @type = "number", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.Price, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- Tồn kho -->
+                                <div class="form-group mb-3">
+                                    <label for="Stock" class="form-label">Tồn kho</label>
+                                    @Html.TextBoxFor(m => m.Stock, new { @class = "form-control", @placeholder = "999", @type = "number" })
+                                </div>
+
+                                <!-- Mô tả -->
+                                <div class="form-group mb-3">
+                                    <label for="Summary" class="form-label">Mô tả ngắn</label>
+                                    @Html.TextAreaFor(m => m.Summary, new { @class = "form-control", @rows = "3", @placeholder = "Mô tả sản phẩm", style = "resize: none;" })
+                                </div>
+
+                            </div>
+
+                            <!-- Cột phải -->
+                            <div class="col-lg-4">
+
+                                <!-- Hình ảnh chính -->
+                                <div class="form-group mb-3">
+                                    <label for="ImageUpload" class="form-label">Hình ảnh chính</label>
+                                    <input type="file" name="ImageUpload" id="ImageUpload" class="form-control" accept="image/*" />
+                                    <div class="mt-2" id="imagePreview">
+                                        @if (!string.IsNullOrEmpty(Model.MainImage))
+                                        {
+                                            <img src="@Url.Content("~/Content/img/main/" + Model.MainImage)"
+                                                 alt="Preview" class="img-thumbnail" style="max-width: 100%; height: auto;" />
+                                        }
+                                        else
+                                        {
+                                            <img src="@Url.Content("~/Content/img/no-image.png")"
+                                                 alt="No image" class="img-thumbnail" style="max-width: 100%; height: auto;" />
+                                        }
+                                    </div>
+                                </div>
+
+                                <!-- Trạng thái -->
+                                @*<div class="form-group mb-3">
+                                    <label class="form-label">Trạng thái</label>
+                                    <div class="custom-control custom-switch">
+            <input type="checkbox" class="custom-control-input" id="IsActive" name="IsActive"
+                   @((Model.IsActive == true) ? "checked" : "") />
+            <label class="custom-control-label" for="IsActive">Hoạt động</label>
+        </div>
+                                     Trạng thái
+
+                                </div>*@
+                            <div class="form-group mb-3">
+                                <label class="form-label">Trạng thái</label>
+                                <div class="custom-control custom-switch">
+                                    @Html.CheckBoxFor(m => m.IsActive, new { @class = "custom-control-input", id = "IsActive" })
+                                    <label class="custom-control-label" for="IsActive">Hoạt động</label>
+                                </div>
+                            </div>
+
+                                <!-- Thông tin sản phẩm -->
+                                <div class="alert alert-secondary">
+                                    <h6>Thông tin:</h6>
+                                    <ul class="mb-0 small">
+                                        <li><strong>ID:</strong> @Model.ProductId</li>
+                                        <li><strong>Loại:</strong> Sản phẩm cũ</li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fa fa-save mr-2"></i>Lưu thay đổi
+                            </button>
+                            <a href="@Url.Action("Index", "AdminProduct")" class="btn btn-secondary btn-lg">
+                                <i class="fa fa-times mr-2"></i>Hủy
+                            </a>
+                            <a href="@Url.Action("Delete", "AdminProduct", new { id = Model.ProductId })" class="btn btn-danger btn-lg float-right">
+                                <i class="fa fa-trash mr-2"></i>Xóa sản phẩm
+                            </a>
+                        </div>
+
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('ImageUpload').addEventListener('change', function () {
+        var file = this.files[0];
+        var previewDiv = document.getElementById('imagePreview');
+
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                previewDiv.innerHTML = '<img src="' + e.target.result + '" alt="Preview" class="img-thumbnail" style="max-width: 100%; height: auto;" />';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            previewDiv.innerHTML = '<img src="@Url.Content("~/Content/img/no-image.png")" alt="No image" class="img-thumbnail" style="max-width: 100%; height: auto;" />';
+        }
+    });
+</script>

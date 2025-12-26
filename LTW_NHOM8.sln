@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36429.23 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LTW_NHOM8", "LTW_NHOM8\LTW_NHOM8.csproj", "{9B81C0B5-7C76-4609-8AE1-7CB7AA4E250D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9B81C0B5-7C76-4609-8AE1-7CB7AA4E250D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B81C0B5-7C76-4609-8AE1-7CB7AA4E250D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B81C0B5-7C76-4609-8AE1-7CB7AA4E250D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B81C0B5-7C76-4609-8AE1-7CB7AA4E250D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {515A4651-0D11-4D5B-94D5-4019F33FADF4}
+	EndGlobalSection
+EndGlobal

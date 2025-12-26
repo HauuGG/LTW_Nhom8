@@ -1,0 +1,131 @@
+﻿@model IEnumerable<LTW_NHOM8.Models.Product>
+
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <strong>Thành công!</strong> @TempData["Success"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title position-relative text-uppercase mx-0 mb-0">
+                    <span class="bg-secondary pr-3">Quản lý sản phẩm</span>
+                </h2>
+                <a href="@Url.Action("Create", "AdminProduct")" class="btn btn-primary">
+                    <i class="fa fa-plus mr-2"></i>Thêm sản phẩm mới
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    @* Sửa lỗi logic: Kiểm tra Model null hoặc rỗng một cách an toàn *@
+                    @if (Model == null || !Model.Any())
+                    {
+                        <p class="text-center text-muted py-5">Chưa có sản phẩm nào.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover border">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Ảnh</th>
+                                        <th>Tên sản phẩm</th>
+                                        <th>Giá</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="align-middle">@item.ProductId</td>
+                                            <td class="align-middle">
+                                                @{
+                                                    var imgSrc = string.IsNullOrEmpty(item.MainImage)
+                                                        ? Url.Content("~/Content/img/no-image.png")
+                                                        : (item.MainImage.StartsWith("http") ? item.MainImage : Url.Content("~/Content/img/main/" + item.MainImage));
+                                                }
+                                                <img src="@imgSrc" style="width:50px; height:50px; object-fit:cover;" class="img-thumbnail" onerror="this.src='/Content/img/no-image.png';">
+                                            </td>
+                                            <td class="align-middle fw-bold">@item.ProductName</td>
+                                            <td class="align-middle text-primary fw-bold">
+                                                @string.Format("{0:N0} đ", item.Price)
+                                            </td>
+                                            <td class="align-middle">
+                                                @* Sửa lỗi ép kiểu bool? sang bool *@
+                                                @if (item.IsActive == true)
+                                                {
+                                                    <span class="badge badge-success">Đang bán</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-danger">Tạm ẩn</span>
+                                                }
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                <div class="btn-group">
+                                                    <a href="@Url.Action("Edit", "AdminProduct", new { id = item.ProductId })" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                                        <i class="fa fa-edit"></i>
+                                                    </a>
+                                                    <a href="@Url.Action("Delete", "AdminProduct", new { id = item.ProductId })" class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                                        <i class="fa fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        @* PHẦN PHÂN TRANG - Giữ nguyên logic của bạn nhưng làm sạch cú pháp *@
+                        var totalPages = (int)(ViewBag.TotalPages ?? 0);
+                        var page = (int)(ViewBag.Page ?? 1);
+
+                        if (totalPages > 1)
+                        {
+                            <nav class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item @(page <= 1 ? "disabled" : "")">
+                                        <a class="page-link" href="@Url.Action("Index", "AdminProduct", new { page = page - 1 })">Trước</a>
+                                    </li>
+
+                                    @{
+                                        int window = 2;
+                                        int start = Math.Max(1, page - window);
+                                        int end = Math.Min(totalPages, page + window);
+                                    }
+
+                                    @for (int i = start; i <= end; i++)
+                                    {
+                                        <li class="page-item @(i == page ? "active" : "")">
+                                            <a class="page-link" href="@Url.Action("Index", "AdminProduct", new { page = i })">@i</a>
+                                        </li>
+                                    }
+
+                                    <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                                        <a class="page-link" href="@Url.Action("Index", "AdminProduct", new { page = page + 1 })">Sau</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,201 @@
+﻿@model IEnumerable<LTW_NHOM8.Models.Order>
+
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-5">
+                <span class="bg-secondary pr-3">Quản lý đơn hàng</span>
+            </h2>
+
+            <!-- Thống kê -->
+            <div class="row mb-4">
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary">@ViewBag.TotalOrders</h3>
+                            <p class="text-muted mb-0">Tổng đơn</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-warning">@ViewBag.PendingOrders</h3>
+                            <p class="text-muted mb-0">Chờ xác nhận</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success">@ViewBag.PaidOrders</h3>
+                            <p class="text-muted mb-0">Đã thanh toán</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-info">@ViewBag.ShippedOrders</h3>
+                            <p class="text-muted mb-0">Đang giao</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success">@ViewBag.DeliveredOrders</h3>
+                            <p class="text-muted mb-0">Đã giao</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-danger">@ViewBag.CancelledOrders</h3>
+                            <p class="text-muted mb-0">Đã hủy</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lọc status -->
+            <div class="mb-4">
+                <div class="btn-group" role="group">
+                    @Html.ActionLink("Tất cả", "Index", "AdminOrder", new { }, new { @class = "btn btn-outline-secondary" + (string.IsNullOrEmpty(ViewBag.CurrentStatus) ? " active" : "") })
+                    @Html.ActionLink("Chờ xác nhận", "Index", "AdminOrder", new { status = "PENDING" }, new { @class = "btn btn-outline-warning" + (ViewBag.CurrentStatus == "PENDING" ? " active" : "") })
+                    @Html.ActionLink("Đã thanh toán", "Index", "AdminOrder", new { status = "PAID" }, new { @class = "btn btn-outline-success" + (ViewBag.CurrentStatus == "PAID" ? " active" : "") })
+                    @Html.ActionLink("Đang giao", "Index", "AdminOrder", new { status = "SHIPPED" }, new { @class = "btn btn-outline-info" + (ViewBag.CurrentStatus == "SHIPPED" ? " active" : "") })
+                    @Html.ActionLink("Đã giao", "Index", "AdminOrder", new { status = "DELIVERED" }, new { @class = "btn btn-outline-success" + (ViewBag.CurrentStatus == "DELIVERED" ? " active" : "") })
+                    @Html.ActionLink("Đã hủy", "Index", "AdminOrder", new { status = "CANCELLED" }, new { @class = "btn btn-outline-danger" + (ViewBag.CurrentStatus == "CANCELLED" ? " active" : "") })
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle mr-2"></i>
+                    <strong>Thành công!</strong> @TempData["Success"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-circle mr-2"></i>
+                    <strong>Lỗi!</strong> @TempData["Error"]
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            <div class="card">
+                <div class="card-body">
+                    @if (!Model.Any())
+                    {
+                        <p class="text-center text-muted py-5">Không có đơn hàng nào</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th style="width: 10%;">Mã đơn</th>
+                                        <th style="width: 15%;">Khách hàng</th>
+                                        <th style="width: 15%;">Điện thoại</th>
+                                        <th style="width: 15%;">Tổng tiền</th>
+                                        <th style="width: 15%;">Trạng thái</th>
+                                        <th style="width: 15%;">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        string badgeClass = "badge-warning";
+                                        string statusText = "Chờ xác nhận";
+
+                                        if (item.Status == "PAID")
+                                        {
+                                            badgeClass = "badge-success";
+                                            statusText = "Đã thanh toán";
+                                        }
+                                        else if (item.Status == "SHIPPED")
+                                        {
+                                            badgeClass = "badge-info";
+                                            statusText = "Đang giao";
+                                        }
+                                        else if (item.Status == "DELIVERED")
+                                        {
+                                            badgeClass = "badge-success";
+                                            statusText = "Đã giao";
+                                        }
+                                        else if (item.Status == "CANCELLED")
+                                        {
+                                            badgeClass = "badge-danger";
+                                            statusText = "Đã hủy";
+                                        }
+
+                                        <tr>
+                                            <td>
+                                                <strong>#@item.OrderId</strong>
+                                            </td>
+                                            <td>@item.CustomerName</td>
+                                            <td>@item.Phone</td>
+                                            <td>
+                                                <strong class="text-primary">
+                                                    @string.Format("{0:N0}đ", item.TotalAmount)
+                                                </strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge @badgeClass">@statusText</span>
+                                            </td>
+                                            <td>
+                                                @Html.ActionLink("Xem chi tiết", "Detail", "AdminOrder", new { id = item.OrderId }, new { @class = "btn btn-sm btn-info" })
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+
+    .btn-group .btn {
+        border-radius: 5px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+
+        .btn-group .btn.active {
+            opacity: 1;
+            font-weight: bold;
+        }
+</style>

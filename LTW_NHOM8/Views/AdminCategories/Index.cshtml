@@ -1,0 +1,125 @@
+﻿@model IEnumerable<LTW_NHOM8.Models.Category>
+
+@{
+    ViewBag.Title = "Quản lý danh mục";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+
+            @* Thông báo thành công *@
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <strong>Thành công!</strong> @TempData["Success"]
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            }
+
+            @* Tiêu đề + nút thêm *@
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title position-relative text-uppercase mx-0 mb-0">
+                    <span class="bg-secondary pr-3">Quản lý danh mục</span>
+                </h2>
+
+                <a href="@Url.Action("Create", "AdminCategories")" class="btn btn-primary">
+                    <i class="fa fa-plus mr-2"></i>Thêm danh mục mới
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+
+                    @* Kiểm tra dữ liệu *@
+                    @if (Model == null || !Model.Any())
+                    {
+                        <p class="text-center text-muted py-5">Chưa có danh mục nào.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover border">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Slug</th>
+                                        <th>Tên danh mục</th>
+                                        <th>Nhóm</th>
+                                        <th>Thứ tự</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="align-middle">@item.CategoryId</td>
+
+                                            <td class="align-middle">
+                                                <code>@item.CatSlug</code>
+                                            </td>
+
+                                            <td class="align-middle fw-bold">
+                                                @item.CategoryName
+                                            </td>
+                                            <!--Tui dùng cách này để check xem thử có group name hay không á-->
+                                            <td class="align-middle">
+                                                @if (item.CategoryGroup != null)
+                                                {
+                                                    @item.CategoryGroup.GroupName
+                                                }
+                                                else
+                                                {
+                                                    <span>Trống</span>
+                                                }
+                                            </td>
+
+                                            <td class="align-middle">
+                                                @item.SortOrder
+                                            </td>
+
+                                            <td class="align-middle">
+                                                @if (item.IsActive == true)
+                                                {
+                                                    <span class="badge badge-success">Hoạt động</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-danger">Tạm ẩn</span>
+                                                }
+                                            </td>
+
+                                            <td class="align-middle text-center">
+                                                <div class="btn-group">
+                                                    <a href="@Url.Action("Edit", "AdminCategories", new { id = item.CategoryId })"
+                                                       class="btn btn-sm btn-outline-primary"
+                                                       title="Sửa">
+                                                        <i class="fa fa-edit"></i>
+                                                    </a>
+
+                                                    <a href="@Url.Action("Delete", "AdminCategories", new { id = item.CategoryId })"
+                                                       class="btn btn-sm btn-outline-danger"
+                                                       title="Xóa"
+                                                       onclick="return confirm('Bạn có chắc muốn xóa danh mục này?')">
+                                                        <i class="fa fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

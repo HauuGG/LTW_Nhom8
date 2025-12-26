@@ -1,0 +1,122 @@
+﻿@model LTW_NHOM8.Models.CategoryGroup
+
+@{
+    ViewBag.Title = "Thêm nhóm danh mục mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-12">
+
+            <h2 class="section-title position-relative text-uppercase mx-0 mb-4">
+                <span class="bg-secondary pr-3">Thêm nhóm danh mục mới</span>
+            </h2>
+
+            <div class="card">
+                <div class="card-body">
+
+                    @using (Html.BeginForm("Create", "AdminCategoryGroups", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @* Hiển thị lỗi validate *@
+                        <!--@Html.ValidationSummary(false, "Vui lòng kiểm tra lại các thông tin sau:", new { @class = "alert alert-danger" })-->
+
+                        <div class="row">
+                            <!-- CỘT TRÁI -->
+                            <div class="col-lg-8">
+
+                                <!-- GroupCode -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Mã nhóm <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.TextBoxFor(m => m.GroupCode, new
+                                    {
+                                        @class = "form-control",
+                                        placeholder = "VD: LAPTOP",
+                                        required = "required"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.GroupCode, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- GroupName -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">
+                                        Tên nhóm danh mục <span class="text-danger">*</span>
+                                    </label>
+                                    @Html.TextBoxFor(m => m.GroupName, new
+                                    {
+                                        @class = "form-control",
+                                        placeholder = "VD: Laptop",
+                                        required = "required"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.GroupName, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <!-- SortOrder -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Thứ tự hiển thị</label>
+                                    @Html.TextBoxFor(m => m.SortOrder, new
+                                    {
+                                        @class = "form-control",
+                                        type = "number",
+                                        placeholder = "0"
+                                    })
+                                    @Html.ValidationMessageFor(m => m.SortOrder, "", new { @class = "text-danger small" })
+                                </div>
+
+                            </div>
+
+                            <!-- CỘT PHẢI -->
+                            <div class="col-lg-4">
+
+                                <!-- Trạng thái -->
+                                <div class="form-group mb-3">
+                                    <label class="form-label">Cài đặt</label>
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox"
+                                               class="custom-control-input"
+                                               id="IsActive"
+                                               name="IsActive"
+                                               value="true"
+                                               checked />
+                                        <label class="custom-control-label" for="IsActive">
+                                            Cho phép hiển thị (Active)
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Ghi chú -->
+                                <div class="alert alert-secondary small">
+                                    <i class="fa fa-info-circle mr-1"></i>
+                                    <strong>Lưu ý:</strong>
+                                    <ul class="pl-3 mb-0">
+                                        <li>Mã nhóm không được trùng.</li>
+                                        <li>Dùng để phân loại danh mục con.</li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- NÚT HÀNH ĐỘNG -->
+                        <div class="form-group border-top pt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fa fa-save mr-2"></i>Lưu nhóm danh mục
+                            </button>
+
+                            <a href="@Url.Action("Index", "AdminCategoryGroups")"
+                               class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fa fa-times mr-2"></i>Hủy bỏ
+                            </a>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

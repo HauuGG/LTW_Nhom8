@@ -1,0 +1,170 @@
+﻿@model LTW_NHOM8.Models.Order
+
+@{
+    ViewBag.Title = "Xác nhận đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-5">
+    <div class="row px-xl-5">
+        <div class="col-lg-8 offset-lg-2">
+            <!-- Thành công -->
+            <div class="text-center mb-5">
+                <div style="font-size: 80px; color: #28a745; margin-bottom: 20px;">
+                    <i class="fa fa-check-circle"></i>
+                </div>
+                <h2 class="text-success mb-2">Đặt hàng thành công!</h2>
+                <p class="text-muted">Cảm ơn bạn đã tin tưởng chúng tôi. Vui lòng kiểm tra email để nhận thông tin chi tiết đơn hàng.</p>
+            </div>
+
+            <!-- Thông tin đơn hàng -->
+            <div class="card mb-4">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">
+                        <i class="fa fa-receipt mr-2"></i>Thông tin đơn hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Mã đơn hàng:</strong> <code>#@Model.OrderId</code></p>
+                            <p><strong>Tên khách hàng:</strong> @Model.CustomerName</p>
+                            <p><strong>Điện thoại:</strong> @Model.Phone</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Địa chỉ:</strong> @Model.Address</p>
+                            <p>
+                                <strong>Trạng thái:</strong>
+                                @if (Model.Status == "PENDING")
+                                {
+                                    <span class="badge badge-warning">Chờ xác nhận</span>
+                                }
+                                else if (Model.Status == "PAID")
+                                {
+                                    <span class="badge badge-success">Đã thanh toán</span>
+                                }
+                                else if (Model.Status == "SHIPPED")
+                                {
+                                    <span class="badge badge-info">Đang giao hàng</span>
+                                }
+                                else if (Model.Status == "DELIVERED")
+                                {
+                                    <span class="badge badge-success">Đã giao</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chi tiết sản phẩm -->
+            <div class="card mb-4">
+                <div class="card-header bg-light border-0">
+                    <h5 class="mb-0">
+                        <i class="fa fa-list mr-2"></i>Chi tiết sản phẩm
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50%;">Sản phẩm</th>
+                                    <th style="width: 15%;" class="text-center">Số lượng</th>
+                                    <th style="width: 20%;" class="text-right">Đơn giá</th>
+                                    <th style="width: 15%;" class="text-right">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@item.ProductName</strong>
+                                        </td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-right">
+                                            @string.Format("{0:N0}đ", item.UnitPrice)
+                                        </td>
+                                        <td class="text-right font-weight-bold">
+                                            @string.Format("{0:N0}đ", item.UnitPrice * item.Quantity)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tóm tắt thanh toán -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6"></div>
+                        <div class="col-md-6">
+                            <table class="table table-sm border-0">
+                                <tr class="border-top">
+                                    <th>TỔNG TIỀN:</th>
+                                    <th class="text-right text-danger h5">
+                                        @string.Format("{0:N0}đ", Model.TotalAmount)
+                                    </th>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hướng dẫn tiếp theo -->
+            <div class="alert alert-info">
+                <h6 class="mb-2">
+                    <i class="fa fa-info-circle mr-2"></i>Bước tiếp theo
+                </h6>
+                <ul class="mb-0">
+                    <li>Kiểm tra email của bạn để nhận xác nhận đơn hàng</li>
+                    <li>Chúng tôi sẽ liên hệ bạn trong vòng 24 giờ để xác nhận và hướng dẫn thanh toán</li>
+                    <li>Theo dõi tình trạng đơn hàng tại tài khoản của bạn</li>
+                </ul>
+            </div>
+
+            <!-- Nút hành động -->
+            <div class="text-center">
+                <a class="btn btn-success"
+                   href="@Url.Action("Print","Invoice", new { orderId = Model.OrderId })">
+                    In hóa đơn
+                </a>
+                @Html.ActionLink("Quay về trang chủ", "Index", "Home", new { }, new { @class = "btn btn-primary mr-2" })
+                @Html.ActionLink("Tiếp tục mua sắm", "Shop", "Product", new { }, new { @class = "btn btn-outline-primary" })
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .card-header {
+        background-color: #f8f9fa !important;
+        border-bottom: 1px solid #e0e0e0 !important;
+        padding: 1rem !important;
+    }
+
+    code {
+        background-color: #f5f5f5;
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        color: #d63384;
+    }
+
+    .table-light thead tr {
+        background-color: #f8f9fa;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+</style>
